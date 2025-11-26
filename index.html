@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Up RTC | Status</title>
+<link rel="icon" type="image/png" href="/favicon.png" />
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: #f6f6f6;
+  color: #111;
+}
+
+.container {
+  width: 90%;
+  max-width: 1300px;
+  margin: auto;
+}
+
+header {
+  width: 100%;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 40px;
+}
+
+.logo { height: 60px; }
+
+.partner-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-weight: 700;
+  color: white;
+  background: linear-gradient(90deg,#ff8a00,#ff5100);
+  box-shadow: 0 4px 12px rgba(255,81,0,0.4);
+  transition: 0.25s ease;
+}
+
+.partner-btn i {
+  animation: flame 1s infinite ease-in-out;
+  color: white;
+}
+
+.partner-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(255,81,0,0.6);
+}
+
+@keyframes flame {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.hero {
+  text-align: left;
+  padding: 80px 25px;
+  background: #fff;
+}
+
+.hero h1 { font-size: 2.5rem; margin-bottom: 10px; font-weight: 900; }
+.hero p { font-size: 1.1rem; max-width: 700px; opacity: 0.75; }
+
+.status-section {
+  padding: 50px 20px;
+}
+
+.service-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px 25px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.service-name {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.status-bubble {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  margin-right: 10px;
+  display: inline-block;
+}
+
+.status-up { background: #43b581; }       /* green */
+.status-partial { background: #faa61a; } /* yellow */
+.status-down { background: #f04747; }    /* red */
+
+.service-status {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.events-section {
+  margin-top: 40px;
+}
+
+.event-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 15px 20px;
+  margin-bottom: 15px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+}
+
+.event-card h3 {
+  margin: 0 0 5px 0;
+  font-weight: 700;
+}
+
+.event-card p {
+  margin: 0;
+  opacity: 0.75;
+  font-size: 0.95rem;
+}
+
+footer {
+  background: #111;
+  color: white;
+  padding: 35px 20px;
+  text-align: center;
+  margin-top: 50px;
+}
+
+.footer-icons a {
+  color: white;
+  margin: 0 10px;
+  font-size: 1.4rem;
+  transition: 0.3s;
+}
+
+.footer-icons a:hover { color: #ff6b00; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container topbar">
+    <a href="/"><img src="/curtc_logo.png" class="logo" alt="Clean Up RTC Logo"></a>
+    <a class="partner-btn" href="/partner">
+      <i class="fa-solid fa-fire"></i> Partner Program
+    </a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Clean Up RTC Status</h1>
+    <p>Current operational status of all Clean Up RTC services, updated in real time.</p>
+  </div>
+</section>
+
+<section class="status-section container">
+  <div id="servicesList">
+    <p style="opacity:0.75;">Loading services...</p>
+  </div>
+
+  <div class="events-section">
+    <h2>Recent Events</h2>
+    <div id="eventsList">
+      <p style="opacity:0.75;">Loading events...</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 Clean Up RTC</p>
+  <div class="footer-icons">
+    <a href="https://x.com/cleanuprtc"><i class="fab fa-twitter"></i></a>
+    <a href="https://youtube.com/@cleanuprtc"><i class="fab fa-youtube"></i></a>
+    <a href="https://curtc.co/discord"><i class="fab fa-discord"></i></a>
+  </div>
+</footer>
+
+<script>
+const STATUS_API = "https://status-three-pi.vercel.app/api/status";
+
+async function loadStatus() {
+  try {
+    const res = await fetch(STATUS_API);
+    const data = await res.json();
+
+    const servicesEl = document.getElementById("servicesList");
+    servicesEl.innerHTML = "";
+    
+    if (data.services && data.services.length > 0) {
+      data.services.forEach(s => {
+        const div = document.createElement("div");
+        div.className = "service-card";
+        div.innerHTML = `
+          <div class="service-name">${s.name}</div>
+          <div class="service-status">
+            <span class="status-bubble ${s.status === 'operational' ? 'status-up' : s.status === 'partial' ? 'status-partial' : 'status-down'}"></span>
+            ${s.status.charAt(0).toUpperCase() + s.status.slice(1)}
+          </div>
+        `;
+        servicesEl.appendChild(div);
+      });
+    } else {
+      servicesEl.innerHTML = "<p style='opacity:0.75;'>No services found.</p>";
+    }
+
+    // Events
+    const eventsEl = document.getElementById("eventsList");
+    eventsEl.innerHTML = "";
+    if (data.events && data.events.length > 0) {
+      data.events.forEach(e => {
+        const div = document.createElement("div");
+        div.className = "event-card";
+        div.innerHTML = `<h3>${e.title}</h3><p>${e.description}</p>`;
+        eventsEl.appendChild(div);
+      });
+    } else {
+      eventsEl.innerHTML = "<p style='opacity:0.75;'>No recent events.</p>";
+    }
+
+  } catch(err) {
+    console.error(err);
+    document.getElementById("servicesList").innerHTML = "<p style='color:red;'>Error loading services.</p>";
+    document.getElementById("eventsList").innerHTML = "<p style='color:red;'>Error loading events.</p>";
+  }
+}
+
+// Initial load
+document.addEventListener("DOMContentLoaded", loadStatus);
+// Auto-refresh every 60 seconds
+setInterval(loadStatus, 60000);
+</script>
+
+</body>
+</html>
